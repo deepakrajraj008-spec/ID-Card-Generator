@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ID Card Generator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;min-height:100vh;font-family:Arial;color:#fff;background:#050816;animation:hue 8s linear infinite}
+canvas{position:fixed;top:0;left:0;pointer-events:none;z-index:0}
+h2{text-align:center;font-size:30px;position:relative;text-shadow:0 0 15px #0ff,0 0 30px #f0f}
+#main{position:relative;z-index:1;max-width:700px;margin:auto;display:flex;flex-wrap:wrap;gap:30px;justify-content:center}
+#form,#card{width:270px;border-radius:18px}
+#form{padding:20px;background:rgba(255,255,255,.1);border:2px solid #0ff;box-shadow:0 0 25px #0ff8}
+#form input,#form select{width:100%;margin:4px 0 10px;padding:8px;border-radius:8px;border:0}
+button{width:100%;margin-top:8px;padding:10px;border:0;border-radius:25px;color:#fff;font-weight:bold;cursor:pointer;background:linear-gradient(90deg,#ff0080,#7928ca)}
+button:hover{transform:scale(1.06);box-shadow:0 0 18px #ff0080}
+#card{align-self:flex-start;text-align:center;background:#fff;color:#111;overflow:hidden;padding-bottom:15px;box-shadow:0 0 40px #f0f;animation:float 3s ease-in-out infinite}
+#card.flip{animation:flip 1s ease}
+.head{padding:14px;color:#fff;font-weight:bold;background:linear-gradient(90deg,#ff0080,#7928ca,#00d4ff,#ff0080);background-size:300%;animation:move 3s linear infinite}
+#pic{width:100px;height:110px;margin:12px;object-fit:cover;border-radius:12px;border:3px solid #7928ca}
+#card p{margin:7px}
+@keyframes hue{0%,100%{background-color:#050816}33%{background-color:#2b0a4a}66%{background-color:#06304a}}
+@keyframes float{50%{transform:translateY(-14px)}}
+@keyframes flip{from{transform:perspective(800px) rotateY(0)}to{transform:perspective(800px) rotateY(360deg)}}
+@keyframes move{to{background-position:300%}}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important}
+  body{background:#fff}
+  canvas,h2,#form{display:none}
+  #card{box-shadow:none;border:2px solid navy}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<h2>Student ID Card Generator</h2>
+<div id="main">
+  <div id="form">
+    Name<br><input type="text" id="n">
+    Roll No<br><input type="text" id="r">
+    Course<br><input type="text" id="c">
+    Phone<br><input type="text" id="p">
+    Blood Group<br>
+    <select id="b"><option>A+</option><option>B+</option><option>O+</option><option>AB+</option><option>A-</option><option>B-</option><option>O-</option><option>AB-</option></select>
+    Photo<br><input type="file" id="f" accept="image/*">
+    <button onclick="make()">Make Card</button>
+    <button onclick="window.print()">Print</button>
+    <button onclick="toggle()">Effects On / Off</button>
+  </div>
+  <div id="card">
+    <div class="head">WEB DESIGNING WORKSHOP</div>
+    <img id="pic" src="" alt="photo">
+    <p><b id="on">Name</b></p>
+    <p>Roll No: <span id="or"></span></p>
+    <p>Course: <span id="oc"></span></p>
+    <p>Phone: <span id="op"></span></p>
+    <p>Blood Group: <span id="ob"></span></p>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $("bg"), x = cv.getContext("2d");
+const rand = (a, b) => Math.random() * (b - a) + a;
+let bubbles = [], bits = [], star = null, on = true;
+
+function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+size();
+addEventListener("resize", size);
+
+for(let i = 0; i < 45; i++)
+  bubbles.push({x:rand(0,innerWidth), y:rand(0,innerHeight), r:rand(5,25), s:rand(.5,2), h:rand(0,360)});
+
+function dot(px, py, r, color){
+  x.fillStyle = color;
+  x.beginPath();
+  x.arc(px, py, r, 0, 7);
+  x.fill();
+}
+function add(px, py, n, power){
+  for(let i = 0; i < n; i++)
+    bits.push({x:px, y:py, vx:rand(-power,power), vy:rand(-power,power), h:rand(0,360), life:1});
+}
+
+function draw(){
+  x.clearRect(0, 0, cv.width, cv.height);
+  if(on){
+    bubbles.forEach(b => {                       // rising bubbles
+      b.y -= b.s;
+      if(b.y < -30){ b.y = cv.height + 30; b.x = rand(0, cv.width); }
+      dot(b.x + Math.sin(b.y / 40) * 15, b.y, b.r, `hsla(${b.h},100%,60%,.35)`);
+    });
+    if(!star && Math.random() < .02) star = {x:rand(0,cv.width), y:0};
+    if(star){                                    // shooting star
+      x.strokeStyle = "#fff"; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(star.x, star.y); x.lineTo(star.x - 60, star.y - 40); x.stroke();
+      star.x += 12; star.y += 8;
+      if(star.y > cv.height) star = null;
+    }
+    bits.forEach(p => {                          // trail and confetti
+      p.x += p.vx; p.y += p.vy; p.vy += .1; p.life -= .015;
+      dot(p.x, p.y, 4, `hsla(${p.h},100%,60%,${Math.max(p.life,0)})`);
+    });
+    bits = bits.filter(p => p.life > 0);
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+addEventListener("pointermove", e => { if(on) add(e.clientX, e.clientY, 2, 1); });
+addEventListener("pointerdown", e => { if(on) add(e.clientX, e.clientY, 30, 5); });
+
+function toggle(){
+  on = !on;
+  document.body.style.animation = $("card").style.animation = on ? "" : "none";
+}
+
+function make(){
+  $("on").textContent = $("n").value || "Name";
+  $("or").textContent = $("r").value;
+  $("oc").textContent = $("c").value;
+  $("op").textContent = $("p").value;
+  $("ob").textContent = $("b").value;
+  const file = $("f").files[0];
+  if(file){
+    const reader = new FileReader();
+    reader.onload = e => $("pic").src = e.target.result;
+    reader.readAsDataURL(file);
+  }
+  const card = $("card");
+  card.classList.remove("flip");
+  void card.offsetWidth;                         // restart animation
+  card.classList.add("flip");
+  if(on) add(innerWidth / 2, innerHeight / 2, 150, 8);
+}
+$("card").addEventListener("animationend", e => e.currentTarget.classList.remove("flip"));
+</script>
+</body>
+</html>

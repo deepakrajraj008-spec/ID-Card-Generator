@@ -1,0 +1,187 @@
+/* ===== Dynamic ID Card Theme ===== */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(-45deg, #0f0c29, #302b63, #1a6b8f, #6a2c91);
+  background-size: 400% 400%;
+  animation: bgMove 12s ease infinite;
+}
+
+/* Floating glow circles */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: .5;
+  z-index: -1;
+  animation: float 8s ease-in-out infinite alternate;
+}
+body::before { background: #00e5ff; top: 5%; left: 5%; }
+body::after  { background: #ff2d95; bottom: 5%; right: 5%; animation-delay: -4s; }
+
+h2 {
+  text-align: center;
+  color: #fff;
+  font-size: 30px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px #00e5ff, 0 0 25px #00e5ff;
+  animation: fadeDown 1s ease;
+}
+
+#main {
+  width: 100%;
+  max-width: 700px;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: flex-start;
+  gap: 30px;
+}
+
+/* ===== Form (glass effect) ===== */
+#form {
+  width: 280px;
+  padding: 22px;
+  color: #fff;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 35px rgba(0,0,0,.4);
+  animation: slideIn .8s ease;
+}
+
+#form input, #form select {
+  width: 100%;
+  margin: 4px 0 10px;
+  padding: 9px 10px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: rgba(255,255,255,.92);
+  color: #222;
+  outline: none;
+  transition: .3s;
+}
+#form input:focus, #form select:focus {
+  border-color: #00e5ff;
+  box-shadow: 0 0 12px #00e5ff;
+  transform: scale(1.03);
+}
+
+button {
+  width: 48%;
+  padding: 10px;
+  border: none;
+  border-radius: 25px;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  background: linear-gradient(90deg, #00b4db, #8e2de2, #00b4db);
+  background-size: 200% auto;
+  transition: .4s;
+}
+button:hover {
+  background-position: right center;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(0,229,255,.5);
+}
+button:active { transform: scale(.95); }
+
+/* ===== ID Card ===== */
+#card {
+  position: relative;
+  overflow: hidden;
+  width: 250px;
+  padding-bottom: 16px;
+  text-align: center;
+  color: #1b1f4b;
+  background: linear-gradient(160deg, #ffffff, #e6ecff);
+  border: 2px solid #fff;
+  border-radius: 18px;
+  box-shadow: 0 0 25px rgba(0,229,255,.55);
+  transition: transform .5s, box-shadow .5s;
+  animation: popIn .9s ease;
+}
+#card:hover {
+  transform: perspective(800px) rotateY(8deg) rotateX(4deg) scale(1.04);
+  box-shadow: 0 20px 45px rgba(255,45,149,.6);
+}
+
+/* Shine sweep on hover */
+#card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+#card:hover::after { left: 150%; transition: left .9s ease; }
+
+#card .head {
+  padding: 14px 8px;
+  color: #fff;
+  font-weight: bold;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, #141e61, #8e2de2, #141e61);
+  background-size: 200% auto;
+  animation: shimmer 4s linear infinite;
+}
+
+#card img {
+  width: 100px;
+  height: 100px;
+  margin: 14px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #8e2de2;
+  background: #dfe4ff;
+  font-size: 12px;
+  line-height: 94px;
+  animation: pulse 2s infinite;
+}
+
+#card p { margin: 7px 10px; font-size: 14px; overflow-wrap: anywhere; }
+#on { font-size: 19px; color: #6a1b9a; }
+
+/* ===== Animations ===== */
+@keyframes bgMove {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+@keyframes float    { to { transform: translate(40px, 60px) scale(1.2); } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-30px); } }
+@keyframes slideIn  { from { opacity: 0; transform: translateX(-50px); } }
+@keyframes popIn    { from { opacity: 0; transform: scale(.6); } }
+@keyframes shimmer  { to { background-position: 200% center; } }
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(142,45,226,.6); }
+  100% { box-shadow: 0 0 0 14px rgba(142,45,226,0); }
+}
+
+/* ===== Print: only the card ===== */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    animation: none !important;
+  }
+  body { background: #fff; min-height: 0; }
+  body::before, body::after, h2, #form, #card::after { display: none; }
+  #card { border: 2px solid #141e61; box-shadow: none; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
